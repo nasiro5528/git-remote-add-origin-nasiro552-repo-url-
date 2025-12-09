@@ -1,0 +1,39 @@
+-- CREATE TABLE account (
+--     id INT AUTO_INCREMENT PRIMARY KEY,
+--     full_name VARCHAR(100) NOT NULL,
+--     username VARCHAR(50) NOT NULL UNIQUE,
+--     email VARCHAR(100) NOT NULL UNIQUE,
+--     password VARCHAR(255) NOT NULL,
+--     status ENUM('active', 'inactive') DEFAULT 'active',
+--     role ENUM('staff', 'admin') DEFAULT 'staff',
+--     age INT CHECK (age >= 0),
+--     created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--     user_id INT,
+--     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+-- );
+-- CREATE TABLE `users` (
+--     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+--     `full_name` VARCHAR(100) NOT NULL,
+--     `phone` VARCHAR(20) NOT NULL,
+--     `password` VARCHAR(255) NOT NULL,
+--     `gender` VARCHAR(10),
+--     `age` TINYINT UNSIGNED,
+--     `role` VARCHAR(20) NOT NULL DEFAULT 'user',
+--     `family_members` TINYINT UNSIGNED,
+--     `birth_date` DATE,
+--     `current_address` VARCHAR(255),
+--     `request_type` ENUM('new', 'completed', 'update', 'delete') DEFAULT 'new',
+--     `conditions` BOOLEAN DEFAULT FALSE,
+--     `status` ENUM('active', 'inactive', 'pending') DEFAULT 'pending',
+--     `created` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (`id`),
+--     UNIQUE KEY `phone_unique` (`phone`)
+--  ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- ADD COLUMN file_upload BLOB NOT NULL;
+-- );
+-- <!-- username and password admin home page
+-- username=admin12
+--  password =123456-->
+--  <!-- username and password admin home page
+--  	username=staff123
+--     password=12345-->

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backup Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .backup-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .backup-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="backup-card p-4 mb-4">
+                    <h2 class="mb-4">Database Backup Management</h2>
+
+                    <!-- Backup Section -->
+                    <div class="mb-5">
+                        <h4>Backup User Data</h4>
+                        <button onclick="createBackup()" class="btn btn-primary" id="backupBtn">
+                            <span id="backupText">Backup Deleted User Data</span>
+                            <span id="backupSpinner" class="spinner-border spinner-border-sm d-none"></span>
+                        </button>
+                        <div id="backupStatus" class="mt-2"></div>
+                    </div>
+
+                    <!-- Restore Section -->
+                    <div class="mb-4">
+                        <h4>Restore User Data</h4>
+                        <input type="file" id="backupFile" class="form-control mb-2" accept=".json">
+                        <button onclick="restoreBackup()" class="btn btn-warning" id="restoreBtn">
+                            <span id="restoreText">Restore User Data</span>
+                            <span id="restoreSpinner" class="spinner-border spinner-border-sm d-none"></span>
+                        </button>
+                        <div id="restoreStatus" class="mt-2"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function createBackup() {
+            const backupBtn = document.getElementById('backupBtn');
+            const backupSpinner = document.getElementById('backupSpinner');
+            const backupText = document.getElementById('backupText');
+            const statusDiv = document.getElementById('backupStatus');
+
+            try {
+                backupBtn.disabled = true;
+                backupText.textContent = 'Creating Backup...';
+                backupSpinner.classList.remove('d-none');
+
+                const response = await fetch('create_backup.php');
+                const result = await response.json();
+
+                if (result.success) {
+                    statusDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            Backup created successfully! 
+                            <a href="backups/${result.filename}" download class="alert-link">
+                                Download now
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    statusDiv.innerHTML = `
+                        <div class="alert alert-danger">
+                            Backup failed: ${result.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        Connection error: ${error.message}
+                    </div>
+                `;
+            } finally {
+                backupBtn.disabled = false;
+                backupText.textContent = 'Backup Deleted User Data';
+                backupSpinner.classList.add('d-none');
+            }
+        }
+
+        async function restoreBackup() {
+            const fileInput = document.getElementById('backupFile');
+            const restoreBtn = document.getElementById('restoreBtn');
+            const restoreSpinner = document.getElementById('restoreSpinner');
+            const restoreText = document.getElementById('restoreText');
+            const statusDiv = document.getElementById('restoreStatus');
+
+            if (!fileInput.files.length) {
+                statusDiv.innerHTML = '<div class="alert alert-warning">Please select a backup file</div>';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('backupFile', fileInput.files[0]);
+
+            try {
+                restoreBtn.disabled = true;
+                restoreText.textContent = 'Restoring...';
+                restoreSpinner.classList.remove('d-none');
+
+                const response = await fetch('restore_backup.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    statusDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            User data restored successfully!
+                        </div>
+                    `;
+                } else {
+                    statusDiv.innerHTML = `
+                        <div class="alert alert-danger">
+                            Restoration failed: ${result.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        Connection error: ${error.message}
+                    </div>
+                `;
+            } finally {
+                restoreBtn.disabled = false;
+                restoreText.textContent = 'Restore User Data';
+                restoreSpinner.classList.add('d-none');
+            }
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
